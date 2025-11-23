@@ -1,0 +1,177 @@
+# Product Requirements Document (PRD)
+## Project: Smart-Contract-Governed Decentralized Machine Learning Model Training
+### Platform: Stacks Blockchain (Clarity + Stacks JS)
+
+---
+
+## 1. Overview
+This project enables decentralized machine learning (ML) model training governed by smart contracts on the Stacks blockchain. It ensures transparent coordination, incentive distribution, verification of model contributions, and decentralized governance without centralized control.
+
+The ecosystem incentivizes participants who contribute computation, data, or validation services, using Clarity smart contracts for predictable logic and Stacks JS for user interaction and automation.
+
+---
+
+## 2. Objectives
+- Enable distributed nodes to collaboratively train AI models without exposing private data.
+- Ensure fairness and transparency of reward distribution for compute and validation.
+- Provide immutable governance through on-chain decision-making.
+- Maintain modular architecture with independent, auditable smart contracts.
+
+---
+
+## 3. Key Features
+- Decentralized compute contribution verification.
+- Tokenized incentive and staking system.
+- Transparent training progress tracking.
+- DAO-based governance for policy updates and funding allocations.
+- Version-controlled model checkpoints recorded on-chain.
+
+---
+
+## 4. Architecture Overview
+Modules are deployed in descending order of importance and dependency:
+1. **Governance Contract**
+2. **Token & Treasury Contract**
+3. **Training Registry Contract**
+4. **Contribution & Reward Contract**
+5. **Model Versioning Contract**
+6. **Audit & Verification Contract**
+
+Each contract is independent to preserve modularity.
+
+---
+
+## 5. Smart Contracts
+
+### 5.1 Governance Contract
+**Purpose:**
+Defines decentralized decision-making rules for the network, controlling proposal creation, voting, and parameter modification.
+
+**Data Structure:**
+(define-data-var proposal-counter uint 0)
+(define-map proposals {id: uint} {title: (string-ascii 100), description: (string-ascii 500), yes-votes: uint, no-votes: uint, executed: bool})
+(define-map votes {proposal-id: uint, voter: principal} {choice: bool})
+
+
+**Justification:**
+Governance ensures fairness and prevents centralized manipulation. Proposals such as reward rate adjustment or model validation thresholds are managed transparently.
+
+---
+
+### 5.2 Token & Treasury Contract
+**Purpose:**
+Issues and manages a native utility token used for staking, rewards, and governance voting.
+
+**Data Structure:**
+(define-fungible-token TRAIN)
+(define-data-var total-supply uint 100000000)
+(define-map balances {owner: principal} {amount: uint})
+(define-map allowances {owner: principal, spender: principal} {amount: uint})
+
+
+**Justification:**
+The TRAIN token binds economic activity: compute contributors get paid, validators stake for trust, and governance participants vote with their tokens.
+
+---
+
+### 5.3 Training Registry Contract
+**Purpose:**
+Registers decentralized training sessions, participating nodes, and model metadata.
+
+**Data Structure:**
+(define-map training-sessions {session-id: uint}
+{initiator: principal, model-hash: (buff 64), dataset-hash: (buff 64), status: (string-ascii 20)})
+(define-data-var session-counter uint 0)
+
+
+**Justification:**
+Registers all ongoing training processes and model versions for transparency and ensures only authorized nodes participate in an active session.
+
+---
+
+### 5.4 Contribution & Reward Contract
+**Purpose:**
+Handles proof-of-contribution verification and reward distribution to nodes providing compute power or validation services.
+
+**Data Structure:**
+(define-map contributions {session-id: uint, contributor: principal}
+{work-hash: (buff 64), accuracy: int, validated: bool})
+(define-map reward-claims {contributor: principal} {amount: uint})
+
+**Justification:**
+Prevents fraudulent reward claims by verifying contribution authenticity and performance metrics before awarding tokens.
+
+---
+
+### 5.5 Model Versioning Contract
+**Purpose:**
+Controls the uploading and validation of model checkpoints and weight updates after training rounds.
+
+**Data Structure:**
+(define-map model-versions {model-id: uint, version: uint}
+{model-hash: (buff 64), accuracy: int, uploader: principal, approved: bool})
+(define-data-var current-version uint 0)
+
+
+**Justification:**
+Ensures model updates are performance-verified before storage, maintaining a trustworthy record of model evolution.
+
+---
+
+### 5.6 Audit & Verification Contract
+**Purpose:**
+Provides an immutable audit trail for contributions, model checkpoints, and governance changes.
+
+**Data Structure:**
+(define-map audit-log {record-id: uint}
+{event-type: (string-ascii 50), entity: principal, hash-ref: (buff 64), timestamp: uint})
+(define-data-var record-counter uint 0)
+
+
+**Justification:**
+Supports transparent accountability and guarantees post-event traceability for security audits.
+
+---
+
+## 6. Tech Stack
+- **Backend:** Stacks Blockchain (PoX consensus)
+- **Smart Contracts:** Clarity (modular contracts as above)
+- **Frontend:** React + Stacks JS (for wallet interaction, proposal voting, training submission, and token handling)
+- **Storage:** Gaia (for off-chain model checkpoints and metadata)
+- **Testing & Deployment:** Clarinet CLI
+
+---
+
+## 7. Workflow Summary
+1. Node submits compute proof to **Contribution Contract**.
+2. **Registry Contract** records model and dataset metadata.
+3. Validators confirm output hashes via **Audit Contract**.
+4. Rewards issued proportionally using **Token Contract**.
+5. **Governance Contract** adapts network parameters through proposals.
+
+---
+
+## 8. Deployment Order
+1. Governance Contract  
+2. Token & Treasury Contract  
+3. Training Registry Contract  
+4. Contribution & Reward Contract  
+5. Model Versioning Contract  
+6. Audit & Verification Contract  
+
+Each contract is deployable and testable independently, facilitating modular updates, versioning, and audits without interdependencies.
+
+---
+
+## 9. Security & Compliance
+- Static analysis with Clarinet security checks.
+- Formal verification of Clarity predicates.
+- Post conditions for every transaction to prevent reentrancy or underflow exploits.
+- On-chain governance mutations gated by multi-signature proposals.
+
+---
+
+## 10. Future Extensions
+- zkML-compatible privacy-preserving training proofs.
+- NFT-based accreditation for top contributors.
+- DAO-managed funding for model improvements.
